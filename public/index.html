@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wachka — Two Stranger Chat</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; height: 100vh; }
+    .app { width: 100%; max-width: 600px; display: flex; flex-direction: column; height: 100%; background: #1e293b; }
+    header { padding: 14px 16px; background: #0f172a; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+    #status { padding: 8px 16px; font-size: 13px; color: #94a3b8; background: #172033; }
+    #messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .msg { max-width: 80%; padding: 10px 14px; border-radius: 14px; line-height: 1.4; word-wrap: break-word; }
+    .me { align-self: flex-end; background: #2563eb; color: #fff; }
+    .stranger { align-self: flex-start; background: #334155; color: #f8fafc; }
+    #typing { padding: 0 16px 6px; font-size: 12px; color: #64748b; min-height: 20px; }
+    form { display: flex; gap: 8px; padding: 12px; background: #0f172a; border-top: 1px solid #334155; }
+    input { flex: 1; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+    button { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; background: #2563eb; color: #fff; }
+    button.secondary { background: #475569; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <strong>Wachka Chat</strong>
+      <div>
+        <button id="findBtn">Find Match</button>
+        <button id="skipBtn" class="secondary" disabled>Skip</button>
+      </div>
+    </header>
+    <div id="status">Click "Find Match" to start chatting with a stranger.</div>
+    <div id="messages"></div>
+    <div id="typing"></div>
+    <form id="chatForm">
+      <input id="msgInput" placeholder="Type a message..." autocomplete="off" disabled />
+      <button id="sendBtn" type="submit" disabled>Send</button>
+    </form>
+  </div>
+
+  <script>
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${proto}://${location.host}`);
+
+    const statusEl = document.getElementById('status');
+    const messagesEl = document.getElementById('messages');
+    const typingEl = document.getElementById('typing');
+    const findBtn = document.getElementById('findBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const msgInput = document.getElementById('msgInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const chatForm = document.getElementById('chatForm');
+
+    let typingTimer;
+
+    function addMsg(text, who) {
+      const div = document.createElement('div');
+      div.className = `msg ${who}`;
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function setMatched(isMatched) {
+      msgInput.disabled = !isMatched;
+      sendBtn.disabled = !isMatched;
+      skipBtn.disabled = !isMatched;
+      if (!isMatched) typingEl.textContent = '';
+    }
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === 'status') {
+        statusEl.textContent = data.text;
+      } else if (data.type === 'matched') {
+        messagesEl.innerHTML = '';
+        statusEl.textContent = data.text;
+        setMatched(true);
+        msgInput.focus();
+      } else if (data.type === 'unmatched') {
+        setMatched(false);
+      } else if (data.type === 'chat') {
+        typingEl.textContent = '';
+        addMsg(data.text, 'stranger');
+      } else if (data.type === 'typing') {
+        typingEl.textContent = data.isTyping ? 'Stranger is typing...' : '';
+      }
+    };
+
+    findBtn.onclick = () => {
+      messagesEl.innerHTML = '';
+      setMatched(false);
+      ws.send(JSON.stringify({ type: 'find' }));
+    };
+
+    skipBtn.onclick = () => {
+      ws.send(JSON.stringify({ type: 'skip' }));
+    };
+
+    msgInput.addEventListener('input', () => {
+      ws.send(JSON.stringify({ type: 'typing', isTyping: true }));
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(() => {
+        ws.send(JSON.stringify({ type: 'typing', isTyping: false }));
+      }, 1200);
+    });
+
+    chatForm.onsubmit = (e) => {
+      e.preventDefault();
+      const text = msgInput.value.trim();
+      if (!text) return;
+      addMsg(text, 'me');
+      ws.send(JSON.stringify({ type: 'chat', text }));
+      ws.send(JSON.stringify({ type: 'typing', isTyping: false }));
+      msgInput.value = '';
+    };
+  </script>
+</body>
+</html>
