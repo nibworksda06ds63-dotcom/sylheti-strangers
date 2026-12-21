@@ -365,24 +365,27 @@
     }
 
     ws.onmessage = (event) => {
-      const data = JSON.parse(event.data);
-      if (data.type === 'status') {
-        statusEl.textContent = data.text;
-      } else if (data.type === 'matched') {
-        messagesEl.innerHTML = '';
-        statusEl.textContent = data.text;
-        setMatched(true);
-        msgInput.focus();
-      } else if (data.type === 'unmatched') {
-        setMatched(false);
-      } else if (data.type === 'chat') {
-        typingEl.textContent = '';
-        addMsg(data.text, 'stranger');
-      } else if (data.type === 'typing') {
-        typingEl.textContent = data.isTyping ? 'Stranger is typing...' : '';
-      }
-    };
-
+  const data = JSON.parse(event.data);
+  if (data.type === 'online_count') {
+    if (chatOnlineCount) chatOnlineCount.textContent = data.count;
+    return;
+  }
+  if (data.type === 'status') {
+    statusEl.textContent = data.text;
+  } else if (data.type === 'matched') {
+    messagesEl.innerHTML = '';
+    statusEl.textContent = data.text;
+    setMatched(true);
+    msgInput.focus();
+  } else if (data.type === 'unmatched') {
+    setMatched(false);
+  } else if (data.type === 'chat') {
+    typingEl.textContent = '';
+    addMsg(data.text, 'stranger');
+  } else if (data.type === 'typing') {
+    typingEl.textContent = data.isTyping ? 'Stranger is typing...' : '';
+  }
+};
     findBtn.onclick = () => {
       messagesEl.innerHTML = '';
       setMatched(false);
