@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sylheti Strangers — Meet Someone New</title>
+  <style>
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      --bg: #0b0d14;
+      --card-bg: rgba(24, 28, 43, 0.78);
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f0f3ff;
+      --muted: #98a0bc;
+      --accent: #6c7bff;
+      --accent-2: #00e5c0;
+      --accent-3: #ff5fa2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Ambient floating gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.45;
+      pointer-events: none;
+      z-index: 0;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px;
+      height: 340px;
+      background: var(--accent);
+      top: -80px;
+      left: -80px;
+    }
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: var(--accent-3);
+      bottom: -80px;
+      right: -80px;
+      animation-delay: -4s;
+    }
+    .orb-3 {
+      width: 240px;
+      height: 240px;
+      background: var(--accent-2);
+      top: 50%;
+      left: 55%;
+      opacity: 0.25;
+      animation-delay: -8s;
+    }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(40px, -30px) scale(1.12); }
+    }
+
+    /* Subtle animated grid backdrop */
+    .bg-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 80%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Main Cover Card with @property glowing conic border */
+    .cover-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 26px;
+      padding: 2px;
+      background: conic-gradient(
+        from var(--angle),
+        var(--accent),
+        var(--accent-2),
+        var(--accent-3),
+        var(--accent)
+      );
+      animation: rotateBorder 6s linear infinite, cardEnter 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    @keyframes rotateBorder {
+      to { --angle: 360deg; }
+    }
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(28px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .cover-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 24px;
+      padding: 2.75rem 2.25rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.4rem;
+    }
+
+    /* Live Online Badge */
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      background: rgba(0, 229, 192, 0.1);
+      border: 1px solid rgba(0, 229, 192, 0.28);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-2);
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-2);
+      position: relative;
+    }
+    .live-dot::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent-2);
+      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    @keyframes ping {
+      0%   { transform: scale(0.7); opacity: 0.9; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    .online-number {
+      display: inline-block;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .online-number.bump {
+      transform: scale(1.35);
+    }
+
+    /* Shimmer Title */
+    h1 {
+      font-size: clamp(2rem, 5vw, 2.65rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+      background-size: 250% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: textShimmer 5s linear infinite;
+    }
+    @keyframes textShimmer {
+      to { background-position: 250% center; }
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.55;
+      max-width: 340px;
+    }
+
+    /* Animated Start Chat Button */
+    .start-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      width: 100%;
+      padding: 1rem 2rem;
+      margin-top: 0.4rem;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      cursor: pointer;
+      background: linear-gradient(120deg, var(--accent), var(--accent-3), var(--accent-2));
+      background-size: 220% auto;
+      box-shadow: 0 10px 30px rgba(108, 123, 255, 0.4);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background-position 0.45s ease;
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      background-position: right center;
+      box-shadow: 0 14px 36px rgba(255, 95, 162, 0.45);
+    }
+
+    .start-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .start-btn .arrow {
+      display: inline-block;
+      transition: transform 0.25s ease;
+    }
+    .start-btn:hover .arrow {
+      transform: translateX(5px);
+    }
+
+    /* Subtle footer note */
+    .features {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <main class="cover-wrapper">
+    <section class="cover-card">
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span><span id="onlineCount" class="online-number">0</span> strangers online</span>
+      </div>
+
+      <h1>Sylheti Strangers</h1>
+      <p class="subtitle">
+        Jump into instant, anonymous 1-on-1 conversations with people online right now. No sign-up needed.
+      </p>
+
+      <a href="/chat.html" class="start-btn" id="startBtn">
+        <span>Start Chat</span>
+        <span class="arrow">→</span>
+      </a>
+
+      <div class="features">
+        <span>⚡ Instant Match</span>
+        <span>🔒 Anonymous</span>
+        <span>💬 Real-Time</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const countEl = document.getElementById('onlineCount');
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    let ws;
+
+    function connect() {
+      ws = new WebSocket(`${protocol}//${window.location.host}`);
+
+      ws.addEventListener('message', (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'online_count') {
+            const newCount = data.count;
+            if (countEl.textContent !== String(newCount)) {
+              countEl.textContent = newCount;
+              countEl.classList.remove('bump');
+              void countEl.offsetWidth; // restart bounce animation
+              countEl.classList.add('bump');
+            }
+          }
+        } catch {}
+      });
+
+      ws.addEventListener('close', () => {
+        setTimeout(connect, 2500);
+      });
+    }
+
+    connect();
+  </script>
+</body>
+</html>
