@@ -261,6 +261,52 @@
         border: none;
       }
     }
+    .top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #f0f3ff;
+  background: rgba(108, 123, 255, 0.18);
+  border: 1px solid rgba(108, 123, 255, 0.45);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.home-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(108, 123, 255, 0.32);
+}
+
+.online-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: #00e5c0;
+  background: rgba(0, 229, 192, 0.1);
+  border: 1px solid rgba(0, 229, 192, 0.28);
+}
+
+.online-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00e5c0;
+}
   </style>
 </head>
 <body>
@@ -279,7 +325,14 @@
       <input id="msgInput" placeholder="Type a message..." autocomplete="off" disabled />
       <button id="sendBtn" type="submit" disabled>Send</button>
     </form>
+    <div class="top-bar">
+  <a href="/" class="home-btn">← Home</a>
+  <div class="online-badge">
+    <span class="online-dot"></span>
+    <span><strong id="chatOnlineCount">0</strong> online</span>
   </div>
+  </div>
+</div>
 
   <script>
     const proto = location.protocol === 'https:' ? 'wss' : 'ws';
