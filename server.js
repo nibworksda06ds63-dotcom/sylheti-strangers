@@ -18,6 +18,23 @@ function send(ws, payload) {
   }
 }
 
+function getOnlineCount() {
+  let count = 0;
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) count++;
+  }
+  return count;
+}
+
+function broadcastOnlineCount() {
+  const payload = { type: 'online_count', count: getOnlineCount() };
+  for (const client of wss.clients) {
+    if (client.readyState === WebSocket.OPEN) {
+      send(client, payload);
+    }
+  }
+}
+
 function unpair(ws, notifyPartner = true) {
   if (waitingUser === ws) {
     waitingUser = null;
@@ -49,6 +66,8 @@ function matchUser(ws) {
 }
 
 wss.on('connection', (ws) => {
+  broadcastOnlineCount();
+
   ws.on('message', (raw) => {
     let data;
     try {
@@ -77,7 +96,10 @@ wss.on('connection', (ws) => {
     }
   });
 
-  ws.on('close', () => unpair(ws, true));
+  ws.on('close', () => {
+    unpair(ws, true);
+    broadcastOnlineCount();
+  });
 });
 
 const PORT = process.env.PORT || 3000;
